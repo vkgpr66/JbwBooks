@@ -2535,6 +2535,71 @@
 
     window.addEventListener("online", () => setStatus("synced"));
     window.addEventListener("offline", () => setStatus("offline"));
+    
+    /* ================= ANDROID / MOBILE BACK BUTTON HANDLER ================= */
+    function isAnyOverlayOpen() {
+      return (
+        document.getElementById("scannerModalBackdrop").classList.contains("open") ||
+        document.getElementById("entryModalBackdrop").classList.contains("open") ||
+        document.getElementById("modalBackdrop").classList.contains("open") ||
+        document.getElementById("sideDrawer").classList.contains("open") ||
+        (currentModule !== "inventory" && selectedPartyId !== null) ||
+        currentModule !== "inventory" ||
+        currentTab !== "items"
+      );
+    }
+
+    // Keep one guard state at the bottom of history so Back stays inside the app
+    history.replaceState({ jbwRoot: true }, "");
+    history.pushState({ jbwGuard: true }, "");
+
+    window.addEventListener("popstate", () => {
+      // 1. Close barcode scanner first
+      if (document.getElementById("scannerModalBackdrop").classList.contains("open")) {
+        window.stopBarcodeScan();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 2. Close Add/Edit ledger entry modal
+      if (document.getElementById("entryModalBackdrop").classList.contains("open")) {
+        window.closeEntryModal();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 3. Close Add/Edit item modal
+      if (document.getElementById("modalBackdrop").classList.contains("open")) {
+        window.closeModal();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 4. Close side drawer
+      if (document.getElementById("sideDrawer").classList.contains("open")) {
+        window.closeSideDrawer();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 5. Go back from party ledger detail to party list
+      if (currentModule !== "inventory" && selectedPartyId !== null) {
+        window.backToPartyList();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 6. Go back from Suppliers/Customers to Inventory
+      if (currentModule !== "inventory") {
+        window.switchModule("inventory");
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // 7. Go back from Drawers tab to Items tab
+      if (currentTab !== "items") {
+        window.switchTab("items");
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
+      // If already on the home screen (Items list), allow normal exit on next Back press
+    });
+
+  
   </script>
 </body>
 </html>
