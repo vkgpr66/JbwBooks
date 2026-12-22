@@ -2599,7 +2599,58 @@
       // If already on the home screen (Items list), allow normal exit on next Back press
     });
 
-  
+    /* ================= EDGE SWIPE TO OPEN/CLOSE BURGER MENU ================= */
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let trackingEdgeSwipe = false;
+
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const drawer = document.getElementById("sideDrawer");
+      const isOpen = drawer.classList.contains("open");
+
+      // Don't trigger if a modal/scanner is open
+      if (
+        document.getElementById("modalBackdrop").classList.contains("open") ||
+        document.getElementById("entryModalBackdrop").classList.contains("open") ||
+        document.getElementById("scannerModalBackdrop").classList.contains("open")
+      ) {
+        trackingEdgeSwipe = false;
+        return;
+      }
+
+      // Start tracking if touching near the left edge (<= 35px) while closed,
+      // OR anywhere on screen while the drawer is open (to swipe it shut)
+      if ((!isOpen && t.clientX <= 35) || isOpen) {
+        swipeStartX = t.clientX;
+        swipeStartY = t.clientY;
+        trackingEdgeSwipe = true;
+      } else {
+        trackingEdgeSwipe = false;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (!trackingEdgeSwipe) return;
+      trackingEdgeSwipe = false;
+
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swipeStartX;
+      const dy = Math.abs(t.clientY - swipeStartY);
+      const isOpen = document.getElementById("sideDrawer").classList.contains("open");
+
+      // Ignore vertical scrolls
+      if (dy > 50) return;
+
+      if (!isOpen && dx > 60) {
+        window.openSideDrawer();
+      } else if (isOpen && dx < -60) {
+        window.closeSideDrawer();
+      }
+    }, { passive: true });
+
+    
   </script>
 </body>
 </html>
