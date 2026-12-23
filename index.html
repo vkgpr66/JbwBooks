@@ -1004,6 +1004,53 @@
       font-weight: 700;
       cursor: pointer;
     }
+    
+    /* ================= EN / HI TOGGLE SWITCH ================= */
+    .lang-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 3px;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid #cbd5e1;
+      height: 32px;
+      min-width: 78px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lang-toggle input {
+      display: none;
+    }
+    .lang-toggle .lang-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      background: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+      transition: transform 0.22s ease;
+    }
+    .lang-toggle input:checked + .lang-slider {
+      transform: translateX(100%);
+    }
+    .lang-toggle .lang-label {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      padding: 0 6px;
+      transition: color 0.22s ease;
+    }
+    .lang-toggle input:not(:checked) ~ .lang-en { color: #0f172a; }
+    .lang-toggle input:checked ~ .lang-hi { color: #0f172a; }
+    
   </style>
 </head>
 <body>
@@ -1072,7 +1119,12 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">हिन्दी</button>
+          <label class="lang-toggle" aria-label="Toggle language">
+  <input type="checkbox" id="langSwitch" onchange="toggleLang()">
+  <span class="lang-slider"></span>
+  <span class="lang-label lang-en">EN</span>
+  <span class="lang-label lang-hi">हिं</span>
+</label>
           <div class="status-pill" id="statusPill">Connecting...</div>
         </div>
       </div>
@@ -2649,6 +2701,15 @@
         window.closeSideDrawer();
       }
     }, { passive: true });
+
+    // Sync EN/HI toggle switch safely
+    try {
+      const _sw = document.getElementById("langSwitch");
+      if (_sw) {
+        const _saved = localStorage.getItem("jbw_lang") || (typeof currentLang !== "undefined" ? currentLang : "en");
+        _sw.checked = (_saved === "hi");
+      }
+    } catch (_) {}
 
     
   </script>
