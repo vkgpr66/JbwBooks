@@ -1661,7 +1661,12 @@
       applyModeUI();
       render();
     };
-
+window.toggleLang = function() {
+      currentLang = currentLang === "hi" ? "en" : "hi";
+      localStorage.setItem("jbw_lang", currentLang);
+      applyTranslations();
+      if (typeof render === "function") render();
+    };
     function applyTranslations() {
       document.documentElement.lang = currentLang;
       const _lt = document.getElementById("langToggle");
