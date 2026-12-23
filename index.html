@@ -1052,6 +1052,7 @@
     .lang-toggle input:checked ~ .lang-hi { color: #0f172a; }
     
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -1104,6 +1105,15 @@
       <button class="drawer-nav-btn danger" onclick="closeSideDrawer(); logoutUser();">
         <span id="drawerLogoutLbl">🚪 Log out</span>
       </button>
+      <div class="drawer-sec-label">Tools</div>
+        <button class="drawer-nav-btn" onclick="document.getElementById('excelImportFile').click(); closeSideDrawer();">
+          <span>📥 Import Excel (.xlsx)</span>
+        </button>
+        <button class="drawer-nav-btn" onclick="exportToExcel(); closeSideDrawer();">
+          <span>📤 Export Excel (.xlsx)</span>
+        </button>
+        <input type="file" id="excelImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFromExcel(event)" />
+      </nav>
     </nav>
   </aside>
 
@@ -2719,6 +2729,69 @@ if (_ls) _ls.checked = (currentLang === "hi");
       }
     } catch (_) {}
 
+    // ===== EXCEL IMPORT / EXPORT (SheetJS) =====
+window.importFromExcel = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+      if (!rows.length) {
+        alert("No rows found in the Excel file.");
+        return;
+      }
+
+      const mapped = rows.map((r, i) => ({
+        id: "imp_" + Date.now() + "_" + i,
+        name: String(r["Item name"] || r["name"] || "").trim(),
+        alias: String(r["Alias"] || r["alias"] || "").trim(),
+        size: String(r["Size"] || r["size"] || "Kg").trim(),
+        drawer: String(r["Drawer No."] || r["drawer"] || "").trim(),
+        purchasePrice: Number(r["Purchase price"] || r["purchasePrice"] || 0),
+        salePrice: Number(r["Sale Price"] || r["salePrice"] || 0),
+        updatedAt: Date.now()
+      })).filter(it => it.name);
+
+      if (typeof items !== "undefined" && Array.isArray(items)) {
+        items.push(...mapped);
+        if (typeof saveData === "function") saveData();
+        if (typeof render === "function") render();
+        alert(`Imported ${mapped.length} items from Excel!`);
+      } else {
+        console.log("Parsed Excel rows:", mapped);
+        alert(`Parsed ${mapped.length} items! Check Console (items array not found globally).`);
+      }
+    } catch (err) {
+      alert("Error reading Excel file: " + err.message);
+    }
+    event.target.value = "";
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+window.exportToExcel = function() {
+  const list = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
+  if (!list.length) {
+    alert("No items to export yet.");
+    return;
+  }
+  const rows = list.map(it => ({
+    "Item name": it.name || "",
+    "Alias": it.alias || "",
+    "Size": it.size || "Kg",
+    "Drawer No.": it.drawer || "",
+    "Purchase price": it.purchasePrice || 0,
+    "Sale Price": it.salePrice || 0
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  XLSX.writeFile(wb, "JbwBooks_export.xlsx");
+};
     
   </script>
 </body>
