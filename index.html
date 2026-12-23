@@ -2345,25 +2345,32 @@
       return { text: `${sign}${formatINR(diff)} (${sign}${pct}%)`, neg: diff < 0 };
     }
 
-    function renderModalVariants() {
+      function renderModalVariants(forceShowPills = false) {
       const pillsEl = document.getElementById("modalWeightPills");
       const rowsEl = document.getElementById("variantRows");
+      const isEditing = modalOriginalIds.length > 0;
 
-      const activeSizes = modalVariants.map(v => v.size.toLowerCase());
-      const customSizes = modalVariants.map(v => v.size).filter(sz => !STANDARD_SIZES.includes(sz.toLowerCase()));
+      if (isEditing && !forceShowPills) {
+        pillsEl.style.display = "none";
+      } else {
+        pillsEl.style.display = "flex";
+        const activeSizes = modalVariants.map(v => v.size.toLowerCase());
+        const customSizes = modalVariants.map(v => v.size).filter(sz => !STANDARD_SIZES.includes(sz.toLowerCase()));
 
-      let pillsHtml = STANDARD_SIZES.map(sz => {
-        const isAct = activeSizes.includes(sz.toLowerCase());
-        return `<button type="button" class="modal-wpill ${isAct ? "active" : ""}" onclick="toggleModalSize('${sz}')">${isAct ? "✓ " : ""}${sz}</button>`;
-      }).join("");
+        let pillsHtml = STANDARD_SIZES.map(sz => {
+          const isAct = activeSizes.includes(sz.toLowerCase());
+          return `<button type="button" class="modal-wpill ${isAct ? "active" : ""}" onclick="toggleModalSize('${sz}')">${isAct ? "✓ " : ""}${sz}</button>`;
+        }).join("");
 
-      pillsHtml += customSizes.map(sz => {
-        const safe = escapeHtml(sz).replace(/'/g, "\\'");
-        return `<button type="button" class="modal-wpill active" onclick="toggleModalSize('${safe}')">✓ ${escapeHtml(sz)}</button>`;
-      }).join("");
+        pillsHtml += customSizes.map(sz => {
+          const safe = escapeHtml(sz).replace(/'/g, "\\'");
+          return `<button type="button" class="modal-wpill active" onclick="toggleModalSize('${safe}')">✓ ${escapeHtml(sz)}</button>`;
+        }).join("");
 
-      pillsHtml += `<button type="button" class="modal-wpill custom-trigger" onclick="toggleCustomInput()">${t("customBtn")}</button>`;
-      pillsEl.innerHTML = pillsHtml;
+        pillsHtml += `<button type="button" class="modal-wpill custom-trigger" onclick="toggleCustomInput()">${t("customBtn")}</button>`;
+        pillsEl.innerHTML = pillsHtml;
+      }
+
 
       if (modalVariants.length === 0) {
         rowsEl.innerHTML = `<div class="variant-empty">${t("emptyVariants")}</div>`;
