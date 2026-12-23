@@ -2629,7 +2629,7 @@
             return {
               id: "imp_" + now + "_" + i,
               name,
-              nameHi: autoDictToHindi(name) || "",
+              nameHi: String(r["Hindi Name"] || r["hindi"] || autoDictToHindi(name) || "").trim(),
               aliases: String(r["Alias"] || r["Aliases"] || r["alias"] || r["aliases"] || "").trim(),
               size,
               drawer: String(r["Drawer No."] || r["Drawer"] || r["drawer"] || "").trim(),
