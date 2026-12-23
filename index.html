@@ -213,7 +213,7 @@
       border-radius: 999px;
     }
 
-    /* Header — Compact so headings never chop on mobile */
+    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -1004,7 +1004,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    
+
     /* ================= EN / HI TOGGLE SWITCH ================= */
     .lang-toggle {
       position: relative;
@@ -1050,7 +1050,6 @@
     }
     .lang-toggle input:not(:checked) ~ .lang-en { color: #0f172a; }
     .lang-toggle input:checked ~ .lang-hi { color: #0f172a; }
-    
   </style>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -1096,24 +1095,22 @@
       </button>
 
       <div class="drawer-sec-label">Tools &amp; Backup</div>
+      <button class="drawer-nav-btn" onclick="document.getElementById('excelImportFile').click(); closeSideDrawer();">
+        <span>📥 Import Excel (.xlsx)</span>
+      </button>
+      <button class="drawer-nav-btn" onclick="exportToExcel(); closeSideDrawer();">
+        <span>📤 Export Excel (.xlsx)</span>
+      </button>
       <button class="drawer-nav-btn" onclick="closeSideDrawer(); exportData();">
-        <span id="drawerExportLbl">⬇️ Export Backup</span>
+        <span id="drawerExportLbl">⬇️ Export Backup (JSON)</span>
       </button>
       <button class="drawer-nav-btn" onclick="closeSideDrawer(); document.getElementById('importFile').click();">
-        <span id="drawerImportLbl">⬆️ Import Backup</span>
+        <span id="drawerImportLbl">⬆️ Import Backup (JSON)</span>
       </button>
       <button class="drawer-nav-btn danger" onclick="closeSideDrawer(); logoutUser();">
         <span id="drawerLogoutLbl">🚪 Log out</span>
       </button>
-      <div class="drawer-sec-label">Tools</div>
-        <button class="drawer-nav-btn" onclick="document.getElementById('excelImportFile').click(); closeSideDrawer();">
-          <span>📥 Import Excel (.xlsx)</span>
-        </button>
-        <button class="drawer-nav-btn" onclick="exportToExcel(); closeSideDrawer();">
-          <span>📤 Export Excel (.xlsx)</span>
-        </button>
-        <input type="file" id="excelImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFromExcel(event)" />
-      </nav>
+      <input type="file" id="excelImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFromExcel(event)" />
     </nav>
   </aside>
 
@@ -1130,11 +1127,11 @@
         </div>
         <div class="header-actions">
           <label class="lang-toggle" aria-label="Toggle language">
-  <input type="checkbox" id="langSwitch" onchange="toggleLang()">
-  <span class="lang-slider"></span>
-  <span class="lang-label lang-en">EN</span>
-  <span class="lang-label lang-hi">हिं</span>
-</label>
+            <input type="checkbox" id="langSwitch" onchange="toggleLang()">
+            <span class="lang-slider"></span>
+            <span class="lang-label lang-en">EN</span>
+            <span class="lang-label lang-hi">हिं</span>
+          </label>
           <div class="status-pill" id="statusPill">Connecting...</div>
         </div>
       </div>
@@ -1420,6 +1417,12 @@
 
     let unsubItems = null, unsubSup = null, unsubCus = null;
 
+    function capitalizeFirst(str) {
+      const s = String(str || "").trim();
+      if (!s) return "";
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
     const WORD_MAP_HI = {
       "amla": "आंवला", "powder": "पाउडर", "bhimseni": "भीमसेनी", "camphor": "कपूर",
       "triphala": "त्रिफला", "bhringraj": "भृंगराज", "sandal": "चंदन", "chandan": "चंदन",
@@ -1456,11 +1459,11 @@
     }
 
     function extractBaseAndSize(it) {
-      if (it.size && it.size.trim()) return { baseName: (it.name || "").trim(), size: it.size.trim() };
+      if (it.size && it.size.trim()) return { baseName: capitalizeFirst(it.name || ""), size: it.size.trim() };
       const raw = (it.name || "").trim();
       const match = raw.match(/\s+(50g|100g|200g|250g|500g|1kg)$/i);
-      if (match) return { baseName: raw.slice(0, match.index).trim(), size: match[1].toLowerCase() };
-      return { baseName: raw, size: "" };
+      if (match) return { baseName: capitalizeFirst(raw.slice(0, match.index).trim()), size: match[1].toLowerCase() };
+      return { baseName: capitalizeFirst(raw), size: "" };
     }
 
     function sizeSortValue(s) {
@@ -1484,7 +1487,7 @@
         const dictHit = autoDictToHindi(group.baseName);
         if (dictHit) return dictHit;
       }
-      return group.baseName;
+      return capitalizeFirst(group.baseName);
     }
 
     function getBaseSubName(group) {
@@ -1495,7 +1498,7 @@
         }
         return autoDictToHindi(group.baseName);
       }
-      return group.baseName;
+      return capitalizeFirst(group.baseName);
     }
 
     const I18N = {
@@ -1671,18 +1674,23 @@
       applyModeUI();
       render();
     };
-window.toggleLang = function() {
+
+    window.toggleLang = function() {
       currentLang = currentLang === "hi" ? "en" : "hi";
-      localStorage.setItem("jbw_lang", currentLang);
+      localStorage.setItem(LANG_KEY, currentLang);
       applyTranslations();
-      if (typeof render === "function") render();
     };
+
+    window.toggleLanguage = function() {
+      window.toggleLang();
+    };
+
     function applyTranslations() {
       document.documentElement.lang = currentLang;
       const _lt = document.getElementById("langToggle");
-if (_lt) _lt.textContent = t("langBtn");
-const _ls = document.getElementById("langSwitch");
-if (_ls) _ls.checked = (currentLang === "hi");
+      if (_lt) _lt.textContent = t("langBtn");
+      const _ls = document.getElementById("langSwitch");
+      if (_ls) _ls.checked = (currentLang === "hi");
       document.getElementById("statusPill").textContent = t(currentStatusKey);
       if (currentModule === "inventory") document.getElementById("searchInput").placeholder = t("searchPlaceholder");
       document.getElementById("sortAz").textContent = t("sortAz");
@@ -1716,12 +1724,6 @@ if (_ls) _ls.checked = (currentLang === "hi");
       render();
       if (document.getElementById("modalBackdrop").classList.contains("open")) renderModalVariants();
     }
-
-    window.toggleLanguage = function() {
-      currentLang = currentLang === "en" ? "hi" : "en";
-      localStorage.setItem(LANG_KEY, currentLang);
-      applyTranslations();
-    };
 
     function loadLocalItems() {
       try {
@@ -1921,7 +1923,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
         if (!drawerMap[loc]) drawerMap[loc] = [];
         drawerMap[loc].push(g);
       });
-      const sortedLocs = Object.keys(drawerMap).sort((a, b) => a.localeCompare(b));
+      const sortedLocs = Object.keys(drawerMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
       drawersView.innerHTML = sortedLocs.map(loc => `
         <div class="drawer-group">
           <div class="drawer-header"><span>🗄️ ${escapeHtml(loc)}</span><span class="drawer-count">${drawerMap[loc].length}</span></div>
@@ -1930,7 +1932,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
       `).join("");
     }
 
-    /* ================= LAZY-LOADED GS1 BARCODE SCANNER (WITH FIXES) ================= */
+    /* ================= LAZY-LOADED GS1 BARCODE SCANNER ================= */
     function loadQrLibrary() {
       if (window.Html5Qrcode) return Promise.resolve();
       if (qrLibPromise) return qrLibPromise;
@@ -2248,7 +2250,13 @@ if (_ls) _ls.checked = (currentLang === "hi");
           loadLocalItems().forEach((it) => {
             const itemId = String(it.id || Date.now() + Math.floor(Math.random() * 1000));
             const autoHi = it.nameHi || autoDictToHindi(it.name);
-            batch.set(doc(db, "jbwbooks_items", itemId), { ...it, id: itemId, nameHi: autoHi, updatedAt: it.updatedAt || Date.now() });
+            batch.set(doc(db, "jbwbooks_items", itemId), {
+              ...it,
+              id: itemId,
+              name: capitalizeFirst(it.name),
+              nameHi: autoHi,
+              updatedAt: it.updatedAt || Date.now()
+            });
           });
           await batch.commit();
           return;
@@ -2421,7 +2429,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
       document.getElementById("customSizeRow").classList.remove("open");
       modalOriginalIds = [];
       if (prefill) {
-        document.getElementById("itemName").value = prefill.name || "";
+        document.getElementById("itemName").value = capitalizeFirst(prefill.name || "");
         modalVariants = [{ id: "", size: prefill.size || (currentMode === "wholesale" ? "1kg" : "200g"), purchase: "", sales: "", sku: "", barcode: prefill.barcode || "" }];
       } else {
         modalVariants = [{ id: "", size: currentMode === "wholesale" ? "1kg" : "200g", purchase: "", sales: "", sku: "", barcode: "" }];
@@ -2457,7 +2465,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
       });
 
       document.getElementById("modalTitle").textContent = t("editTitle");
-      document.getElementById("itemName").value = baseName;
+      document.getElementById("itemName").value = capitalizeFirst(baseName);
       document.getElementById("itemNameHi").value = (rep.nameHi || autoDictToHindi(baseName)).replace(/\s+(50g|100g|200g|250g|500g|1kg)$/i, "").trim();
       document.getElementById("itemDrawer").value = rep.drawer || "";
       document.getElementById("itemAliases").value = aliasSource.aliases || "";
@@ -2493,7 +2501,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
       e.preventDefault();
       if (modalVariants.length === 0) { alert(t("errNeedVariant")); return; }
 
-      const engName = document.getElementById("itemName").value.trim();
+      const engName = capitalizeFirst(document.getElementById("itemName").value);
       let hiName = document.getElementById("itemNameHi").value.trim();
       const drawerVal = document.getElementById("itemDrawer").value.trim();
       const aliasesVal = document.getElementById("itemAliases").value.trim();
@@ -2550,6 +2558,7 @@ if (_ls) _ls.checked = (currentLang === "hi");
       }
     };
 
+    /* ================= BACKUP JSON IMPORT / EXPORT ================= */
     window.exportData = function() {
       const payload = { jbwbooks_items: items, jbwbooks_suppliers: suppliers, jbwbooks_customers: customers };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2571,13 +2580,17 @@ if (_ls) _ls.checked = (currentLang === "hi");
           const itemList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.jbwbooks_items) ? parsed.jbwbooks_items : null);
           if (itemList) {
             setStatus("syncing");
-            const batch = writeBatch(db);
-            itemList.forEach((it) => {
-              const itemId = String(it.id || Date.now() + Math.floor(Math.random() * 1000));
-              const autoHi = it.nameHi || autoDictToHindi(it.name);
-              batch.set(doc(db, "jbwbooks_items", itemId), { ...it, id: itemId, nameHi: autoHi, updatedAt: it.updatedAt || Date.now() });
-            });
-            await batch.commit();
+            const CHUNK = 400;
+            for (let i = 0; i < itemList.length; i += CHUNK) {
+              const batch = writeBatch(db);
+              itemList.slice(i, i + CHUNK).forEach((it, idx) => {
+                const itemId = String(it.id || Date.now() + "_" + (i + idx));
+                const capName = capitalizeFirst(it.name);
+                const autoHi = it.nameHi || autoDictToHindi(capName);
+                batch.set(doc(db, "jbwbooks_items", itemId), { ...it, id: itemId, name: capName, nameHi: autoHi, updatedAt: it.updatedAt || Date.now() });
+              });
+              await batch.commit();
+            }
             setStatus("synced");
             alert(t("importedOk")(itemList.length));
           } else {
@@ -2587,6 +2600,95 @@ if (_ls) _ls.checked = (currentLang === "hi");
       };
       reader.readAsText(file);
       e.target.value = "";
+    };
+
+    /* ================= EXCEL IMPORT / EXPORT (FIREBASE PERSISTENT) ================= */
+    window.importFromExcel = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          if (!rows.length) {
+            alert("No rows found in the Excel file.");
+            return;
+          }
+
+          const now = Date.now();
+          const mapped = rows.map((r, i) => {
+            const rawName = r["Item name"] || r["Item Name"] || r["name"] || "";
+            const name = capitalizeFirst(rawName);
+            const size = String(r["Size"] || r["size"] || "Kg").trim();
+            const isKg = size.toLowerCase() === "kg" || size.toLowerCase() === "1kg";
+            const buy = Number(r["Purchase price"] || r["Purchase Price"] || r["purchase"] || r["purchasePrice"] || 0) || 0;
+            const sell = Number(r["Sale Price"] || r["Sales Price"] || r["sales"] || r["salePrice"] || 0) || 0;
+            return {
+              id: "imp_" + now + "_" + i,
+              name,
+              nameHi: autoDictToHindi(name) || "",
+              aliases: String(r["Alias"] || r["Aliases"] || r["alias"] || r["aliases"] || "").trim(),
+              size,
+              drawer: String(r["Drawer No."] || r["Drawer"] || r["drawer"] || "").trim(),
+              barcode: String(r["Barcode"] || r["barcode"] || "").trim(),
+              sku: String(r["SKU"] || r["sku"] || "").trim(),
+              purchase: buy,
+              sales: sell,
+              purchaseKg: isKg ? buy : 0,
+              wholesaleKg: isKg ? sell : 0,
+              notes: String(r["Notes"] || r["notes"] || "").trim(),
+              updatedAt: now
+            };
+          }).filter(it => it.name);
+
+          if (!mapped.length) {
+            alert("No valid item rows found. Check that your column is named 'Item name'.");
+            return;
+          }
+
+          setStatus("syncing");
+          const CHUNK_SIZE = 400;
+          for (let i = 0; i < mapped.length; i += CHUNK_SIZE) {
+            const batch = writeBatch(db);
+            const chunk = mapped.slice(i, i + CHUNK_SIZE);
+            chunk.forEach((it) => {
+              batch.set(doc(db, "jbwbooks_items", it.id), it);
+            });
+            await batch.commit();
+          }
+
+          setStatus("synced");
+          alert(`Imported & saved ${mapped.length} items to Firebase!`);
+        } catch (err) {
+          setStatus("offline");
+          alert("Error importing Excel file: " + err.message);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.exportToExcel = function() {
+      if (!items.length) {
+        alert("No items to export yet.");
+        return;
+      }
+      const rows = items.map(it => ({
+        "Item name": capitalizeFirst(it.name || ""),
+        "Alias": it.aliases || it.alias || "",
+        "Size": it.size || "Kg",
+        "Drawer No.": it.drawer || "",
+        "Purchase price": Number(it.purchase) || Number(it.purchaseKg) || 0,
+        "Sale Price": Number(it.sales) || Number(it.wholesaleKg) || 0
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, "JbwBooks_export.xlsx");
     };
 
     const searchInput = document.getElementById("searchInput");
@@ -2605,68 +2707,47 @@ if (_ls) _ls.checked = (currentLang === "hi");
 
     window.addEventListener("online", () => setStatus("synced"));
     window.addEventListener("offline", () => setStatus("offline"));
-    
-    /* ================= ANDROID / MOBILE BACK BUTTON HANDLER ================= */
-    function isAnyOverlayOpen() {
-      return (
-        document.getElementById("scannerModalBackdrop").classList.contains("open") ||
-        document.getElementById("entryModalBackdrop").classList.contains("open") ||
-        document.getElementById("modalBackdrop").classList.contains("open") ||
-        document.getElementById("sideDrawer").classList.contains("open") ||
-        (currentModule !== "inventory" && selectedPartyId !== null) ||
-        currentModule !== "inventory" ||
-        currentTab !== "items"
-      );
-    }
 
-    // Keep one guard state at the bottom of history so Back stays inside the app
+    /* ================= ANDROID / MOBILE BACK BUTTON HANDLER ================= */
     history.replaceState({ jbwRoot: true }, "");
     history.pushState({ jbwGuard: true }, "");
 
     window.addEventListener("popstate", () => {
-      // 1. Close barcode scanner first
       if (document.getElementById("scannerModalBackdrop").classList.contains("open")) {
         window.stopBarcodeScan();
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 2. Close Add/Edit ledger entry modal
       if (document.getElementById("entryModalBackdrop").classList.contains("open")) {
         window.closeEntryModal();
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 3. Close Add/Edit item modal
       if (document.getElementById("modalBackdrop").classList.contains("open")) {
         window.closeModal();
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 4. Close side drawer
       if (document.getElementById("sideDrawer").classList.contains("open")) {
         window.closeSideDrawer();
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 5. Go back from party ledger detail to party list
       if (currentModule !== "inventory" && selectedPartyId !== null) {
         window.backToPartyList();
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 6. Go back from Suppliers/Customers to Inventory
       if (currentModule !== "inventory") {
         window.switchModule("inventory");
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // 7. Go back from Drawers tab to Items tab
       if (currentTab !== "items") {
         window.switchTab("items");
         history.pushState({ jbwGuard: true }, "");
         return;
       }
-      // If already on the home screen (Items list), allow normal exit on next Back press
     });
 
     /* ================= EDGE SWIPE TO OPEN/CLOSE BURGER MENU ================= */
@@ -2680,7 +2761,6 @@ if (_ls) _ls.checked = (currentLang === "hi");
       const drawer = document.getElementById("sideDrawer");
       const isOpen = drawer.classList.contains("open");
 
-      // Don't trigger if a modal/scanner is open
       if (
         document.getElementById("modalBackdrop").classList.contains("open") ||
         document.getElementById("entryModalBackdrop").classList.contains("open") ||
@@ -2690,8 +2770,6 @@ if (_ls) _ls.checked = (currentLang === "hi");
         return;
       }
 
-      // Start tracking if touching near the left edge (<= 35px) while closed,
-      // OR anywhere on screen while the drawer is open (to swipe it shut)
       if ((!isOpen && t.clientX <= 35) || isOpen) {
         swipeStartX = t.clientX;
         swipeStartY = t.clientY;
@@ -2710,7 +2788,6 @@ if (_ls) _ls.checked = (currentLang === "hi");
       const dy = Math.abs(t.clientY - swipeStartY);
       const isOpen = document.getElementById("sideDrawer").classList.contains("open");
 
-      // Ignore vertical scrolls
       if (dy > 50) return;
 
       if (!isOpen && dx > 60) {
@@ -2723,76 +2800,8 @@ if (_ls) _ls.checked = (currentLang === "hi");
     // Sync EN/HI toggle switch safely
     try {
       const _sw = document.getElementById("langSwitch");
-      if (_sw) {
-        const _saved = localStorage.getItem("jbw_lang") || (typeof currentLang !== "undefined" ? currentLang : "en");
-        _sw.checked = (_saved === "hi");
-      }
+      if (_sw) _sw.checked = (currentLang === "hi");
     } catch (_) {}
-
-    // ===== EXCEL IMPORT / EXPORT (SheetJS) =====
-window.importFromExcel = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: "array" });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-      if (!rows.length) {
-        alert("No rows found in the Excel file.");
-        return;
-      }
-
-      const mapped = rows.map((r, i) => ({
-        id: "imp_" + Date.now() + "_" + i,
-        name: String(r["Item name"] || r["name"] || "").trim(),
-        alias: String(r["Alias"] || r["alias"] || "").trim(),
-        size: String(r["Size"] || r["size"] || "Kg").trim(),
-        drawer: String(r["Drawer No."] || r["drawer"] || "").trim(),
-        purchasePrice: Number(r["Purchase price"] || r["purchasePrice"] || 0),
-        salePrice: Number(r["Sale Price"] || r["salePrice"] || 0),
-        updatedAt: Date.now()
-      })).filter(it => it.name);
-
-      if (typeof items !== "undefined" && Array.isArray(items)) {
-        items.push(...mapped);
-        if (typeof saveData === "function") saveData();
-        if (typeof render === "function") render();
-        alert(`Imported ${mapped.length} items from Excel!`);
-      } else {
-        console.log("Parsed Excel rows:", mapped);
-        alert(`Parsed ${mapped.length} items! Check Console (items array not found globally).`);
-      }
-    } catch (err) {
-      alert("Error reading Excel file: " + err.message);
-    }
-    event.target.value = "";
-  };
-  reader.readAsArrayBuffer(file);
-};
-
-window.exportToExcel = function() {
-  const list = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
-  if (!list.length) {
-    alert("No items to export yet.");
-    return;
-  }
-  const rows = list.map(it => ({
-    "Item name": it.name || "",
-    "Alias": it.alias || "",
-    "Size": it.size || "Kg",
-    "Drawer No.": it.drawer || "",
-    "Purchase price": it.purchasePrice || 0,
-    "Sale Price": it.salePrice || 0
-  }));
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-  XLSX.writeFile(wb, "JbwBooks_export.xlsx");
-};
-    
   </script>
 </body>
 </html>
