@@ -2627,7 +2627,7 @@
             const buy = Number(r["Purchase price"] || r["Purchase Price"] || r["purchase"] || r["purchasePrice"] || 0) || 0;
             const sell = Number(r["Sale Price"] || r["Sales Price"] || r["sales"] || r["salePrice"] || 0) || 0;
             return {
-              id: "imp_" + now + "_" + i,
+              id: "imp_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + size.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
               name,
               nameHi: String(r["Hindi Name"] || r["hindi"] || autoDictToHindi(name) || "").trim(),
               aliases: String(r["Alias"] || r["Aliases"] || r["alias"] || r["aliases"] || "").trim(),
