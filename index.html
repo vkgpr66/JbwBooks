@@ -1284,10 +1284,9 @@ header .header-row,
         <span>📦 Inventory</span>
         <span class="drawer-pill-count" id="navCountInv">0</span>
       </button
-        <button type="button" class="drawer-nav-btn" onclick="closeSideDrawer(); openStockoutPage();">
-            <span>⚠️ Stock Out Items</span>
-            <span class="drawer-pill-count" id="navCountStockout">0</span>
-          </button>
+        <button class="drawer-nav-btn" data-module="stockout" onclick="closeSideDrawer(); openStockoutPage();">
+  <span>⚠️ Stock Out Items</span>
+</button>
       <button class="drawer-nav-btn" data-module="suppliers" onclick="switchModule('suppliers')">
         <span>🏭 Suppliers (You Owe)</span>
         <span class="drawer-pill-count" id="navCountSup">0</span>
@@ -3089,6 +3088,10 @@ window.openStockoutPage = function() {
   const page = document.getElementById("stockoutPage");
   page.classList.add("open");
   page.setAttribute("aria-hidden", "false");
+
+  // Paste first snippet here:
+  document.querySelectorAll(".drawer-nav-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.add("active");
 };
 
 window.closeStockoutPage = function() {
@@ -3096,6 +3099,10 @@ window.closeStockoutPage = function() {
   page.classList.remove("open");
   page.setAttribute("aria-hidden", "true");
   toggleStockoutAddForm(false);
+
+  // Paste second snippet here:
+  document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.remove("active");
+  document.querySelector('.drawer-nav-btn[data-module="inventory"]')?.classList.add("active");
 };
 
 window.toggleStockoutAddForm = function(show) {
