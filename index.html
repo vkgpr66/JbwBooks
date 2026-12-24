@@ -1283,7 +1283,11 @@ header .header-row,
       <button class="drawer-nav-btn active" data-module="inventory" onclick="switchModule('inventory')">
         <span>📦 Inventory</span>
         <span class="drawer-pill-count" id="navCountInv">0</span>
-      </button>
+      </button
+        <button type="button" class="drawer-nav-btn" onclick="closeSideDrawer(); openStockoutPage();">
+            <span>Stock Out Items</span>
+            <span class="drawer-pill-count" id="navCountStockout">0</span>
+          </button>
       <button class="drawer-nav-btn" data-module="suppliers" onclick="switchModule('suppliers')">
         <span>🏭 Suppliers (You Owe)</span>
         <span class="drawer-pill-count" id="navCountSup">0</span>
