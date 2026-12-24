@@ -1050,6 +1050,205 @@
     }
     .lang-toggle input:not(:checked) ~ .lang-en { color: #0f172a; }
     .lang-toggle input:checked ~ .lang-hi { color: #0f172a; }
+    
+/* Header & Burger Menu aligned with logo box */
+header .header-row,
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.burger-btn,
+#menuBtn {
+  width: 44px;
+  height: 44px; /* Adjust if your logo box height is 42px–48px */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid #d9d4c7;
+  background: #fff;
+  padding: 0;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Home page Stock-Out Pill Notification */
+.stockout-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fdf3f3;          /* Very subtle light-red fill */
+  border: 1px solid #f1d4d4;    /* Soft matching border */
+  border-radius: 999px;
+  padding: 10px 12px 10px 10px;
+  margin: 10px 14px 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(139, 38, 38, 0.06);
+  transition: transform 0.12s ease;
+}
+.stockout-pill:active {
+  transform: scale(0.99);
+}
+.so-pill-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.so-bell-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fde4e4;          /* Slightly deeper red circle so icon stands out */
+  color: #b42323;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 17px;
+  border: 1px solid #f6cccc;
+}
+.so-pill-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.so-pill-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b1d1d;
+}
+.so-pill-sub {
+  font-size: 12px;
+  color: #7c5656;
+}
+.so-pill-cta {
+  background: #2e5339;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Full-screen Stock Out Items Page */
+.stockout-page {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #f5efe4;          /* Matches JbwBooks warm cream background */
+  flex-direction: column;
+}
+.stockout-page.open {
+  display: flex;
+}
+.so-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #f5efe4;
+  border-bottom: 1px solid #e4dccb;
+}
+.so-back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  color: #1f2a20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.so-page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2a20;
+}
+.so-page-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.so-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #e4dccb;
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+.so-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: #1f2a20;
+}
+.so-date {
+  font-size: 12.5px;
+  color: #6b7268;
+  margin-top: 3px;
+}
+.so-done-btn {
+  background: #e8f3ea;
+  color: #2e5339;
+  border: 1px solid #cde5d2;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.so-page-footer {
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: #f5efe4;
+  border-top: 1px solid #e4dccb;
+}
+.so-add-form {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.so-add-form.open {
+  display: flex;
+}
+.so-add-form input {
+  font-size: 16px;              /* Prevents iOS Safari auto-zoom */
+  padding: 11px 14px;
+  border: 1px solid #cfd6cb;
+  border-radius: 12px;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+.so-primary-btn {
+  width: 100%;
+  background: #2e5339;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+    
   </style>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -1369,6 +1568,30 @@
     </div>
   </div>
 
+<div id="stockoutPage" class="stockout-page" aria-hidden="true">
+  <div class="so-page-header">
+    <button type="button" class="so-back-btn" onclick="closeStockoutPage()" aria-label="Back">&lsaquo;</button>
+    <h2 class="so-page-title">Stock Out Items</h2>
+  </div>
+
+  <div id="stockoutList" class="so-page-body"></div>
+
+  <div class="so-page-footer">
+    <div id="stockoutAddForm" class="so-add-form">
+      <input type="text" id="stockoutItemInput" list="stockoutSuggestions" placeholder="Type item name (e.g., Amla Powder)" />
+      <datalist id="stockoutSuggestions"></datalist>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="saveStockoutItem()" class="so-primary-btn" style="flex:1;">Save Entry</button>
+        <button type="button" onclick="toggleStockoutAddForm(false)" style="background:#e7e1d5; color:#333; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+    <button type="button" id="stockoutAddBtn" class="so-primary-btn" onclick="toggleStockoutAddForm(true)">
+      + Add Item
+    </button>
+  </div>
+</div>
+
+  
   <!-- Firebase Auth & Firestore (v10 CDN) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -2809,6 +3032,129 @@
       const _sw = document.getElementById("langSwitch");
       if (_sw) _sw.checked = (currentLang === "hi");
     } catch (_) {}
+let stockoutItems = [];
+
+function startStockoutListener() {
+  onSnapshot(collection(db, "jbwbooks_stockout"), (snapshot) => {
+    stockoutItems = snapshot.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    renderStockoutUI();
+  });
+}
+
+function renderStockoutUI() {
+  const countText = document.getElementById("stockoutCountText");
+  if (countText) {
+    const n = stockoutItems.length;
+    countText.textContent = n === 1 ? "1 item" : `${n} items`;
+  }
+
+  const listEl = document.getElementById("stockoutList");
+  if (!listEl) return;
+
+  if (!stockoutItems.length) {
+    listEl.innerHTML = `<div style="text-align:center; color:#777; padding:36px 12px; font-size:14px;">All items are in stock.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = stockoutItems.map(it => {
+    const dt = it.createdAt
+      ? new Date(it.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+      : "Unknown date";
+    const safeName = String(it.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `
+      <div class="so-card">
+        <div>
+          <div class="so-name">${safeName}</div>
+          <div class="so-date">Short since: ${dt}</div>
+        </div>
+        <button type="button" class="so-done-btn" onclick="removeStockoutItem('${it.id}')">In Stock</button>
+      </div>
+    `;
+  }).join("");
+}
+
+window.openStockoutPage = function() {
+  const dl = document.getElementById("stockoutSuggestions");
+  if (dl && typeof items !== "undefined") {
+    const uniqueNames = [...new Set(items.map(i => i.name).filter(Boolean))].sort();
+    dl.innerHTML = uniqueNames.map(n => `<option value="${String(n).replace(/"/g, '&quot;')}"></option>`).join("");
+  }
+  renderStockoutUI();
+  const page = document.getElementById("stockoutPage");
+  page.classList.add("open");
+  page.setAttribute("aria-hidden", "false");
+};
+
+window.closeStockoutPage = function() {
+  const page = document.getElementById("stockoutPage");
+  page.classList.remove("open");
+  page.setAttribute("aria-hidden", "true");
+  toggleStockoutAddForm(false);
+};
+
+window.toggleStockoutAddForm = function(show) {
+  const form = document.getElementById("stockoutAddForm");
+  const btn = document.getElementById("stockoutAddBtn");
+  if (show) {
+    form.classList.add("open");
+    btn.style.display = "none";
+    document.getElementById("stockoutItemInput").focus();
+  } else {
+    form.classList.remove("open");
+    btn.style.display = "block";
+    document.getElementById("stockoutItemInput").value = "";
+  }
+};
+
+window.saveStockoutItem = async function() {
+  const input = document.getElementById("stockoutItemInput");
+  const name = input.value.trim();
+  if (!name) return;
+
+  await setDoc(doc(db, "jbwbooks_stockout", "so_" + Date.now()), {
+    name,
+    createdAt: Date.now()
+  });
+  toggleStockoutAddForm(false);
+};
+
+window.removeStockoutItem = async function(id) {
+  await deleteDoc(doc(db, "jbwbooks_stockout", id));
+};
+
+startStockoutListener();
+
+// Edge-swipe gesture to open/close the burger menu (side drawer)
+let edgeTouchStartX = 0;
+let edgeTouchStartY = 0;
+
+document.addEventListener("touchstart", (e) => {
+  const t = e.touches[0];
+  edgeTouchStartX = t.clientX;
+  edgeTouchStartY = t.clientY;
+}, { passive: true });
+
+document.addEventListener("touchend", (e) => {
+  const t = e.changedTouches[0];
+  const dx = t.clientX - edgeTouchStartX;
+  const dy = Math.abs(t.clientY - edgeTouchStartY);
+
+  // Ignore vertical scrolling or swipes while Stock Out page is open
+  if (dy > 60) return;
+  if (document.getElementById("stockoutPage")?.classList.contains("open")) return;
+
+  // Swipe right from the left edge (within 35px) to open side drawer
+  if (edgeTouchStartX <= 35 && dx > 65 && typeof openSideDrawer === "function") {
+    openSideDrawer();
+  }
+  // Swipe left anywhere to close side drawer
+  if (dx < -65 && typeof closeSideDrawer === "function") {
+    closeSideDrawer();
+  }
+}, { passive: true });
+    
   </script>
 </body>
 </html>
