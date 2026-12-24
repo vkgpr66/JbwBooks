@@ -1235,7 +1235,7 @@
         <span class="drawer-pill-count" id="navCountInv">0</span>
       </button>
       <button class="drawer-nav-btn" data-module="stockout" onclick="closeSideDrawer(); openStockoutPage();">
-        <span>⚠️ Stock Out Items</span>
+        <span id="drawerStockoutLbl">⚠️ Stock Out Items</span>
       </button>
       <button class="drawer-nav-btn" data-module="suppliers" onclick="switchModule('suppliers')">
         <span>🏭 Suppliers (You Owe)</span>
@@ -1311,10 +1311,10 @@
             </div>
             <div class="so-pill-text">
               <span class="so-pill-title" id="stockoutCountText">0 items</span>
-              <span class="so-pill-sub">out of stock</span>
+              <span class="so-pill-sub" id="stockoutSubText">out of stock</span>
             </div>
           </div>
-          <span class="so-pill-cta">View &rarr;</span>
+          <span class="so-pill-cta" id="stockoutCtaText">View &rarr;</span>
         </div>
 
         <div class="summary-bar">
@@ -1542,7 +1542,7 @@
   <div id="stockoutPage" class="stockout-page" aria-hidden="true">
     <div class="so-page-header">
       <button type="button" class="so-back-btn" onclick="closeStockoutPage()" aria-label="Back">&lsaquo;</button>
-      <h2 class="so-page-title">Stock Out Items</h2>
+      <h2 class="so-page-title" id="soPageTitle">Stock Out Items</h2>
     </div>
 
     <div id="stockoutList" class="so-page-body"></div>
@@ -1552,8 +1552,8 @@
         <input type="text" id="stockoutItemInput" list="stockoutSuggestions" placeholder="Type item name (e.g., Amla Powder)" />
         <datalist id="stockoutSuggestions"></datalist>
         <div style="display:flex; gap:8px;">
-          <button type="button" onclick="saveStockoutItem()" class="so-primary-btn" style="flex:1;">Save Entry</button>
-          <button type="button" onclick="toggleStockoutAddForm(false)" style="background:#e7e1d5; color:#333; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer;">Cancel</button>
+          <button type="button" id="soSaveEntryBtn" onclick="saveStockoutItem()" class="so-primary-btn" style="flex:1;">Save Entry</button>
+          <button type="button" id="soCancelBtn" onclick="toggleStockoutAddForm(false)" style="background:#e7e1d5; color:#333; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer;">Cancel</button>
         </div>
       </div>
       <button type="button" id="stockoutAddBtn" class="so-primary-btn" onclick="toggleStockoutAddForm(true)">
@@ -1724,7 +1724,19 @@
         errDelete: "Could not delete right now. Check your internet connection.",
         errInvalidFile: "Invalid backup file.",
         errReadFile: "Could not read file. Make sure it's a valid JbwBooks JSON backup.",
-        importedOk: (n) => `Imported & synced ${n} items!`
+        importedOk: (n) => `Imported & synced ${n} items!`,
+        drawerStockout: "⚠️ Stock Out Items",
+        soTitle: "Stock Out Items",
+        soSub: "out of stock",
+        soView: "View →",
+        soAllInStock: "All items are in stock.",
+        soShortSince: "Short since:",
+        soUnknownDate: "Unknown date",
+        soBackInStockBtn: "Back in stock?",
+        soConfirmRemove: (name) => `Mark "${name}" as back in stock and remove it from the list?`,
+        soInputPh: "Type item name (e.g., Amla Powder)",
+        soSaveEntry: "Save Entry",
+        soCancel: "Cancel"
       },
       hi: {
         langBtn: "EN",
@@ -1755,7 +1767,19 @@
         errDelete: "अभी हटाया नहीं जा सका। इंटरनेट कनेक्शन जांचें।",
         errInvalidFile: "अमान्य बैकअप फ़ाइल।",
         errReadFile: "फ़ाइल पढ़ी नहीं जा सकी। सही JbwBooks JSON बैकअप चुनें।",
-        importedOk: (n) => `${n} आइटम इम्पोर्ट और सिंक हो गए!`
+        importedOk: (n) => `${n} आइटम इम्पोर्ट और सिंक हो गए!`,
+        drawerStockout: "⚠️ स्टॉक आउट आइटम",
+        soTitle: "स्टॉक आउट आइटम",
+        soSub: "स्टॉक में नहीं",
+        soView: "देखें →",
+        soAllInStock: "सभी आइटम स्टॉक में हैं।",
+        soShortSince: "कमी की तारीख:",
+        soUnknownDate: "अज्ञात तारीख",
+        soBackInStockBtn: "वापस स्टॉक में?",
+        soConfirmRemove: (name) => `क्या "${name}" को वापस स्टॉक में मानकर इस सूची से हटाना चाहते हैं?`,
+        soInputPh: "आइटम का नाम लिखें (जैसे, Amla Powder)",
+        soSaveEntry: "एंट्री सेव करें",
+        soCancel: "रद्द करें"
       }
     };
 
@@ -1773,6 +1797,7 @@
 
     let suppliers = loadJSON(SUPPLIERS_KEY, []);
     let customers = loadJSON(CUSTOMERS_KEY, []);
+    let stockoutItems = [];
     let selectedPartyId = null;
     let selectedEntryPartyId = null;
     let entryType = "bill";
@@ -1921,8 +1946,28 @@
       document.getElementById("deleteBtn").textContent = t("deleteBtn");
       document.getElementById("saveBtn").textContent = t("saveBtn");
       document.getElementById("modalTitle").textContent = modalOriginalIds.length ? t("editTitle") : t("addTitle");
+
+      // Stock-out translations
+      const drawerSo = document.getElementById("drawerStockoutLbl");
+      if (drawerSo) drawerSo.textContent = t("drawerStockout");
+      const soSub = document.getElementById("stockoutSubText");
+      if (soSub) soSub.textContent = t("soSub");
+      const soCta = document.getElementById("stockoutCtaText");
+      if (soCta) soCta.textContent = t("soView");
+      const soTitle = document.getElementById("soPageTitle");
+      if (soTitle) soTitle.textContent = t("soTitle");
+      const soInput = document.getElementById("stockoutItemInput");
+      if (soInput) soInput.placeholder = t("soInputPh");
+      const soSave = document.getElementById("soSaveEntryBtn");
+      if (soSave) soSave.textContent = t("soSaveEntry");
+      const soCancel = document.getElementById("soCancelBtn");
+      if (soCancel) soCancel.textContent = t("soCancel");
+      const soAdd = document.getElementById("stockoutAddBtn");
+      if (soAdd) soAdd.textContent = t("addFab");
+
       applyModeUI();
       render();
+      renderStockoutUI();
       if (document.getElementById("modalBackdrop").classList.contains("open")) renderModalVariants();
     }
 
@@ -2916,8 +2961,6 @@
     window.addEventListener("offline", () => setStatus("offline"));
 
     /* ================= STOCK OUT ITEMS PAGE ================= */
-    let stockoutItems = [];
-
     function startStockoutListener() {
       onSnapshot(collection(db, "jbwbooks_stockout"), (snapshot) => {
         stockoutItems = snapshot.docs
@@ -2930,30 +2973,29 @@
     function renderStockoutUI() {
       const countText = document.getElementById("stockoutCountText");
       if (countText) {
-        const n = stockoutItems.length;
-        countText.textContent = n === 1 ? "1 item" : `${n} items`;
+        countText.textContent = t("itemCount")(stockoutItems.length);
       }
 
       const listEl = document.getElementById("stockoutList");
       if (!listEl) return;
 
       if (!stockoutItems.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:#777; padding:36px 12px; font-size:14px;">All items are in stock.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:#777; padding:36px 12px; font-size:14px;">${t("soAllInStock")}</div>`;
         return;
       }
 
       listEl.innerHTML = stockoutItems.map(it => {
         const dt = it.createdAt
-          ? new Date(it.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-          : "Unknown date";
-        const safeName = String(it.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          ? new Date(it.createdAt).toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-IN", { day: "2-digit", month: "short", year: "numeric" })
+          : t("soUnknownDate");
+        const safeName = escapeHtml(it.name || "");
         return `
           <div class="so-card">
             <div>
               <div class="so-name">${safeName}</div>
-              <div class="so-date">Short since: ${dt}</div>
+              <div class="so-date">${t("soShortSince")} ${dt}</div>
             </div>
-            <button type="button" class="so-done-btn" onclick="removeStockoutItem('${it.id}')">In Stock</button>
+            <button type="button" class="so-done-btn" onclick="removeStockoutItem('${it.id}')">${t("soBackInStockBtn")}</button>
           </div>
         `;
       }).join("");
@@ -3011,6 +3053,9 @@
     };
 
     window.removeStockoutItem = async function(id) {
+      const target = stockoutItems.find(it => it.id === id);
+      const itemName = target?.name || "";
+      if (!confirm(t("soConfirmRemove")(itemName))) return;
       await deleteDoc(doc(db, "jbwbooks_stockout", id));
     };
 
@@ -3075,7 +3120,6 @@
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const drawer = document.getElementById("sideDrawer");
-      const backdrop = document.getElementById("sideDrawerBackdrop");
       const isOpen = drawer.classList.contains("open");
 
       if (
