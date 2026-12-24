@@ -12,7 +12,6 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      /* Retail Mode (Default: #F1E5D9 Warm Cream) */
       --bg: #F1E5D9;
       --header-bg: #F1E5D9;
       --surface: #ffffff;
@@ -29,7 +28,6 @@
       --shadow: 0 2px 10px rgba(69, 102, 77, 0.08);
     }
 
-    /* Wholesale Mode (Light Cool Green-White) */
     body.wholesale-mode {
       --bg: #F4F7F4;
       --header-bg: #FFFFFF;
@@ -130,7 +128,7 @@
 
     #appShell { display: none; }
 
-    /* Left-Side Drawer Menu */
+    /* Left-Side Drawer Menu (with Reddit-style real-time drag support) */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -141,6 +139,7 @@
       transition: opacity 0.22s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-backdrop.dragging { transition: none; pointer-events: auto; }
 
     .side-drawer {
       position: fixed;
@@ -156,8 +155,10 @@
       display: flex;
       flex-direction: column;
       box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+      will-change: transform;
     }
     .side-drawer.open { transform: translateX(0); }
+    .side-drawer.dragging { transition: none; }
 
     .side-drawer-head {
       background: var(--primary);
@@ -245,10 +246,10 @@
       background: var(--primary-light);
       color: var(--primary-dark);
       border: 1px solid #cddacb;
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      font-size: 17px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 19px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -292,18 +293,6 @@
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
-    }
-
-    .lang-btn {
-      font-size: 10.5px;
-      font-weight: 700;
-      background: var(--primary);
-      color: #ffffff;
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     .status-pill {
@@ -373,6 +362,174 @@
     }
     main.ledger-main { padding-right: 10px; }
 
+    /* Home page Stock-Out Pill Notification */
+    .stockout-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fdf3f3;
+      border: 1px solid #f1d4d4;
+      border-radius: 999px;
+      padding: 9px 11px 9px 9px;
+      margin: 0 0 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(139, 38, 38, 0.06);
+      transition: transform 0.12s ease;
+    }
+    .stockout-pill:active { transform: scale(0.99); }
+    .so-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .so-bell-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fde4e4;
+      color: #b42323;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #f6cccc;
+    }
+    .so-pill-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .so-pill-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2b1d1d;
+    }
+    .so-pill-sub {
+      font-size: 11.5px;
+      color: #7c5656;
+    }
+    .so-pill-cta {
+      background: #2e5339;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Full-screen Stock Out Items Page */
+    .stockout-page {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: #f5efe4;
+      flex-direction: column;
+    }
+    .stockout-page.open { display: flex; }
+    .so-page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: #f5efe4;
+      border-bottom: 1px solid #e4dccb;
+    }
+    .so-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      color: #1f2a20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .so-page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f2a20;
+    }
+    .so-page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .so-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #e4dccb;
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+    .so-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #1f2a20;
+    }
+    .so-date {
+      font-size: 12.5px;
+      color: #6b7268;
+      margin-top: 3px;
+    }
+    .so-done-btn {
+      background: #e8f3ea;
+      color: #2e5339;
+      border: 1px solid #cde5d2;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .so-page-footer {
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      background: #f5efe4;
+      border-top: 1px solid #e4dccb;
+    }
+    .so-add-form {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .so-add-form.open { display: flex; }
+    .so-add-form input {
+      font-size: 16px;
+      padding: 11px 14px;
+      border: 1px solid #cfd6cb;
+      border-radius: 12px;
+      background: #fff;
+      width: 100%;
+    }
+    .so-primary-btn {
+      width: 100%;
+      background: #2e5339;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .summary-bar {
       display: flex;
       justify-content: space-between;
@@ -383,7 +540,6 @@
       padding: 0 2px;
     }
 
-    /* Filter + Retail/Wholesale Mode Bar */
     .controls-row {
       display: flex;
       align-items: center;
@@ -469,7 +625,6 @@
       border-radius: 6px;
     }
 
-    /* Weight Pills (Retail Mode only) */
     .weight-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 7px; }
     .weight-pill {
       background: #f5f5f5;
@@ -494,7 +649,6 @@
     }
     .meta-loc { color: #6b4e2e; font-weight: 600; }
 
-    /* Price Rows */
     .price-row-retail {
       display: flex;
       justify-content: space-between;
@@ -1005,7 +1159,7 @@
       cursor: pointer;
     }
 
-    /* ================= EN / HI TOGGLE SWITCH ================= */
+    /* EN / HI Toggle Switch */
     .lang-toggle {
       position: relative;
       display: inline-flex;
@@ -1018,11 +1172,8 @@
       border: 1px solid #cbd5e1;
       height: 32px;
       min-width: 78px;
-      -webkit-tap-highlight-color: transparent;
     }
-    .lang-toggle input {
-      display: none;
-    }
+    .lang-toggle input { display: none; }
     .lang-toggle .lang-slider {
       position: absolute;
       top: 3px;
@@ -1034,9 +1185,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.18);
       transition: transform 0.22s ease;
     }
-    .lang-toggle input:checked + .lang-slider {
-      transform: translateX(100%);
-    }
+    .lang-toggle input:checked + .lang-slider { transform: translateX(100%); }
     .lang-toggle .lang-label {
       position: relative;
       z-index: 1;
@@ -1050,205 +1199,6 @@
     }
     .lang-toggle input:not(:checked) ~ .lang-en { color: #0f172a; }
     .lang-toggle input:checked ~ .lang-hi { color: #0f172a; }
-    
-/* Header & Burger Menu aligned with logo box */
-header .header-row,
-.top-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.burger-btn,
-#menuBtn {
-  width: 44px;
-  height: 44px; /* Adjust if your logo box height is 42px–48px */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  border: 1px solid #d9d4c7;
-  background: #fff;
-  padding: 0;
-  flex-shrink: 0;
-  align-self: center;
-}
-
-/* Home page Stock-Out Pill Notification */
-.stockout-pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: #fdf3f3;          /* Very subtle light-red fill */
-  border: 1px solid #f1d4d4;    /* Soft matching border */
-  border-radius: 999px;
-  padding: 10px 12px 10px 10px;
-  margin: 10px 14px 6px;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(139, 38, 38, 0.06);
-  transition: transform 0.12s ease;
-}
-.stockout-pill:active {
-  transform: scale(0.99);
-}
-.so-pill-left {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-.so-bell-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #fde4e4;          /* Slightly deeper red circle so icon stands out */
-  color: #b42323;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 17px;
-  border: 1px solid #f6cccc;
-}
-.so-pill-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-.so-pill-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #2b1d1d;
-}
-.so-pill-sub {
-  font-size: 12px;
-  color: #7c5656;
-}
-.so-pill-cta {
-  background: #2e5339;
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 999px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* Full-screen Stock Out Items Page */
-.stockout-page {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 950;
-  background: #f5efe4;          /* Matches JbwBooks warm cream background */
-  flex-direction: column;
-}
-.stockout-page.open {
-  display: flex;
-}
-.so-page-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: #f5efe4;
-  border-bottom: 1px solid #e4dccb;
-}
-.so-back-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  font-size: 22px;
-  color: #1f2a20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.so-page-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #1f2a20;
-}
-.so-page-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.so-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: #fff;
-  border: 1px solid #e4dccb;
-  border-radius: 14px;
-  padding: 13px 14px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-}
-.so-name {
-  font-weight: 700;
-  font-size: 15px;
-  color: #1f2a20;
-}
-.so-date {
-  font-size: 12.5px;
-  color: #6b7268;
-  margin-top: 3px;
-}
-.so-done-btn {
-  background: #e8f3ea;
-  color: #2e5339;
-  border: 1px solid #cde5d2;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.so-page-footer {
-  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
-  background: #f5efe4;
-  border-top: 1px solid #e4dccb;
-}
-.so-add-form {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.so-add-form.open {
-  display: flex;
-}
-.so-add-form input {
-  font-size: 16px;              /* Prevents iOS Safari auto-zoom */
-  padding: 11px 14px;
-  border: 1px solid #cfd6cb;
-  border-radius: 12px;
-  background: #fff;
-  width: 100%;
-  box-sizing: border-box;
-}
-.so-primary-btn {
-  width: 100%;
-  background: #2e5339;
-  color: #fff;
-  border: none;
-  border-radius: 999px;
-  padding: 13px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-    
   </style>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -1283,10 +1233,10 @@ header .header-row,
       <button class="drawer-nav-btn active" data-module="inventory" onclick="switchModule('inventory')">
         <span>📦 Inventory</span>
         <span class="drawer-pill-count" id="navCountInv">0</span>
-      </button
-        <button class="drawer-nav-btn" data-module="stockout" onclick="closeSideDrawer(); openStockoutPage();">
-  <span>⚠️ Stock Out Items</span>
-</button>
+      </button>
+      <button class="drawer-nav-btn" data-module="stockout" onclick="closeSideDrawer(); openStockoutPage();">
+        <span>⚠️ Stock Out Items</span>
+      </button>
       <button class="drawer-nav-btn" data-module="suppliers" onclick="switchModule('suppliers')">
         <span>🏭 Suppliers (You Owe)</span>
         <span class="drawer-pill-count" id="navCountSup">0</span>
@@ -1350,6 +1300,23 @@ header .header-row,
     <main id="mainContainer">
       <!-- INVENTORY MODULE -->
       <div id="moduleInventory">
+        <!-- Home Page Stock-Out Pill Notification -->
+        <div id="stockoutBanner" class="stockout-pill" onclick="openStockoutPage()">
+          <div class="so-pill-left">
+            <div class="so-bell-circle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="so-pill-text">
+              <span class="so-pill-title" id="stockoutCountText">0 items</span>
+              <span class="so-pill-sub">out of stock</span>
+            </div>
+          </div>
+          <span class="so-pill-cta">View &rarr;</span>
+        </div>
+
         <div class="summary-bar">
           <span id="itemCount">0 items</span>
           <span id="modeBadge" style="font-weight:700; color:var(--primary);">Inventory</span>
@@ -1571,30 +1538,30 @@ header .header-row,
     </div>
   </div>
 
-<div id="stockoutPage" class="stockout-page" aria-hidden="true">
-  <div class="so-page-header">
-    <button type="button" class="so-back-btn" onclick="closeStockoutPage()" aria-label="Back">&lsaquo;</button>
-    <h2 class="so-page-title">Stock Out Items</h2>
-  </div>
-
-  <div id="stockoutList" class="so-page-body"></div>
-
-  <div class="so-page-footer">
-    <div id="stockoutAddForm" class="so-add-form">
-      <input type="text" id="stockoutItemInput" list="stockoutSuggestions" placeholder="Type item name (e.g., Amla Powder)" />
-      <datalist id="stockoutSuggestions"></datalist>
-      <div style="display:flex; gap:8px;">
-        <button type="button" onclick="saveStockoutItem()" class="so-primary-btn" style="flex:1;">Save Entry</button>
-        <button type="button" onclick="toggleStockoutAddForm(false)" style="background:#e7e1d5; color:#333; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer;">Cancel</button>
-      </div>
+  <!-- Full-screen Stock Out Items Page -->
+  <div id="stockoutPage" class="stockout-page" aria-hidden="true">
+    <div class="so-page-header">
+      <button type="button" class="so-back-btn" onclick="closeStockoutPage()" aria-label="Back">&lsaquo;</button>
+      <h2 class="so-page-title">Stock Out Items</h2>
     </div>
-    <button type="button" id="stockoutAddBtn" class="so-primary-btn" onclick="toggleStockoutAddForm(true)">
-      + Add Item
-    </button>
-  </div>
-</div>
 
-  
+    <div id="stockoutList" class="so-page-body"></div>
+
+    <div class="so-page-footer">
+      <div id="stockoutAddForm" class="so-add-form">
+        <input type="text" id="stockoutItemInput" list="stockoutSuggestions" placeholder="Type item name (e.g., Amla Powder)" />
+        <datalist id="stockoutSuggestions"></datalist>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="saveStockoutItem()" class="so-primary-btn" style="flex:1;">Save Entry</button>
+          <button type="button" onclick="toggleStockoutAddForm(false)" style="background:#e7e1d5; color:#333; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+      <button type="button" id="stockoutAddBtn" class="so-primary-btn" onclick="toggleStockoutAddForm(true)">
+        + Add Item
+      </button>
+    </div>
+  </div>
+
   <!-- Firebase Auth & Firestore (v10 CDN) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1836,13 +1803,25 @@ header .header-row,
 
     /* ================= LEFT DRAWER & MODULE SWITCHING ================= */
     window.openSideDrawer = function() {
-      document.getElementById("sideDrawer").classList.add("open");
-      document.getElementById("sideDrawerBackdrop").classList.add("open");
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("sideDrawerBackdrop");
+      drawer.style.transform = "";
+      backdrop.style.opacity = "";
+      drawer.classList.remove("dragging");
+      backdrop.classList.remove("dragging");
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
       updateNavCounts();
     };
     window.closeSideDrawer = function() {
-      document.getElementById("sideDrawer").classList.remove("open");
-      document.getElementById("sideDrawerBackdrop").classList.remove("open");
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("sideDrawerBackdrop");
+      drawer.style.transform = "";
+      backdrop.style.opacity = "";
+      drawer.classList.remove("dragging");
+      backdrop.classList.remove("dragging");
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
     };
 
     function updateNavCounts() {
@@ -1907,14 +1886,10 @@ header .header-row,
       applyTranslations();
     };
 
-    window.toggleLanguage = function() {
-      window.toggleLang();
-    };
+    window.toggleLanguage = function() { window.toggleLang(); };
 
     function applyTranslations() {
       document.documentElement.lang = currentLang;
-      const _lt = document.getElementById("langToggle");
-      if (_lt) _lt.textContent = t("langBtn");
       const _ls = document.getElementById("langSwitch");
       if (_ls) _ls.checked = (currentLang === "hi");
       document.getElementById("statusPill").textContent = t(currentStatusKey);
@@ -2571,7 +2546,7 @@ header .header-row,
       return { text: `${sign}${formatINR(diff)} (${sign}${pct}%)`, neg: diff < 0 };
     }
 
-      function renderModalVariants(forceShowPills = false) {
+    function renderModalVariants(forceShowPills = false) {
       const pillsEl = document.getElementById("modalWeightPills");
       const rowsEl = document.getElementById("variantRows");
       const isEditing = modalOriginalIds.length > 0;
@@ -2596,7 +2571,6 @@ header .header-row,
         pillsHtml += `<button type="button" class="modal-wpill custom-trigger" onclick="toggleCustomInput()">${t("customBtn")}</button>`;
         pillsEl.innerHTML = pillsHtml;
       }
-
 
       if (modalVariants.length === 0) {
         rowsEl.innerHTML = `<div class="variant-empty">${t("emptyVariants")}</div>`;
@@ -2835,7 +2809,7 @@ header .header-row,
       e.target.value = "";
     };
 
-    /* ================= EXCEL IMPORT / EXPORT (FIREBASE PERSISTENT) ================= */
+    /* ================= EXCEL IMPORT / EXPORT ================= */
     window.importFromExcel = function(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2852,7 +2826,7 @@ header .header-row,
           }
 
           const now = Date.now();
-          const mapped = rows.map((r, i) => {
+          const mapped = rows.map((r) => {
             const rawName = r["Item name"] || r["Item Name"] || r["name"] || "";
             const name = capitalizeFirst(rawName);
             const size = String(r["Size"] || r["size"] || "Kg").trim();
@@ -2941,6 +2915,107 @@ header .header-row,
     window.addEventListener("online", () => setStatus("synced"));
     window.addEventListener("offline", () => setStatus("offline"));
 
+    /* ================= STOCK OUT ITEMS PAGE ================= */
+    let stockoutItems = [];
+
+    function startStockoutListener() {
+      onSnapshot(collection(db, "jbwbooks_stockout"), (snapshot) => {
+        stockoutItems = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderStockoutUI();
+      });
+    }
+
+    function renderStockoutUI() {
+      const countText = document.getElementById("stockoutCountText");
+      if (countText) {
+        const n = stockoutItems.length;
+        countText.textContent = n === 1 ? "1 item" : `${n} items`;
+      }
+
+      const listEl = document.getElementById("stockoutList");
+      if (!listEl) return;
+
+      if (!stockoutItems.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:#777; padding:36px 12px; font-size:14px;">All items are in stock.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = stockoutItems.map(it => {
+        const dt = it.createdAt
+          ? new Date(it.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+          : "Unknown date";
+        const safeName = String(it.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `
+          <div class="so-card">
+            <div>
+              <div class="so-name">${safeName}</div>
+              <div class="so-date">Short since: ${dt}</div>
+            </div>
+            <button type="button" class="so-done-btn" onclick="removeStockoutItem('${it.id}')">In Stock</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openStockoutPage = function() {
+      const dl = document.getElementById("stockoutSuggestions");
+      if (dl && typeof items !== "undefined") {
+        const uniqueNames = [...new Set(items.map(i => i.name).filter(Boolean))].sort();
+        dl.innerHTML = uniqueNames.map(n => `<option value="${String(n).replace(/"/g, '&quot;')}"></option>`).join("");
+      }
+      renderStockoutUI();
+      const page = document.getElementById("stockoutPage");
+      page.classList.add("open");
+      page.setAttribute("aria-hidden", "false");
+
+      document.querySelectorAll(".drawer-nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.add("active");
+    };
+
+    window.closeStockoutPage = function() {
+      const page = document.getElementById("stockoutPage");
+      page.classList.remove("open");
+      page.setAttribute("aria-hidden", "true");
+      toggleStockoutAddForm(false);
+
+      document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.remove("active");
+      document.querySelector('.drawer-nav-btn[data-module="inventory"]')?.classList.add("active");
+    };
+
+    window.toggleStockoutAddForm = function(show) {
+      const form = document.getElementById("stockoutAddForm");
+      const btn = document.getElementById("stockoutAddBtn");
+      if (show) {
+        form.classList.add("open");
+        btn.style.display = "none";
+        document.getElementById("stockoutItemInput").focus();
+      } else {
+        form.classList.remove("open");
+        btn.style.display = "block";
+        document.getElementById("stockoutItemInput").value = "";
+      }
+    };
+
+    window.saveStockoutItem = async function() {
+      const input = document.getElementById("stockoutItemInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      await setDoc(doc(db, "jbwbooks_stockout", "so_" + Date.now()), {
+        name,
+        createdAt: Date.now()
+      });
+      toggleStockoutAddForm(false);
+    };
+
+    window.removeStockoutItem = async function(id) {
+      await deleteDoc(doc(db, "jbwbooks_stockout", id));
+    };
+
+    startStockoutListener();
+
     /* ================= ANDROID / MOBILE BACK BUTTON HANDLER ================= */
     history.replaceState({ jbwRoot: true }, "");
     history.pushState({ jbwGuard: true }, "");
@@ -2966,6 +3041,11 @@ header .header-row,
         history.pushState({ jbwGuard: true }, "");
         return;
       }
+      if (document.getElementById("stockoutPage").classList.contains("open")) {
+        window.closeStockoutPage();
+        history.pushState({ jbwGuard: true }, "");
+        return;
+      }
       if (currentModule !== "inventory" && selectedPartyId !== null) {
         window.backToPartyList();
         history.pushState({ jbwGuard: true }, "");
@@ -2983,189 +3063,94 @@ header .header-row,
       }
     });
 
-    /* ================= EDGE SWIPE TO OPEN/CLOSE BURGER MENU ================= */
+    /* ================= REDDIT-STYLE LEFT-EDGE DRAG TO OPEN/CLOSE DRAWER ================= */
     let swipeStartX = 0;
     let swipeStartY = 0;
-    let trackingEdgeSwipe = false;
+    let swipeLastX = 0;
+    let trackingDrawerSwipe = false;
+    let drawerStartedOpen = false;
+    let drawerWidth = 270;
 
     document.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("sideDrawerBackdrop");
       const isOpen = drawer.classList.contains("open");
 
       if (
         document.getElementById("modalBackdrop").classList.contains("open") ||
         document.getElementById("entryModalBackdrop").classList.contains("open") ||
-        document.getElementById("scannerModalBackdrop").classList.contains("open")
+        document.getElementById("scannerModalBackdrop").classList.contains("open") ||
+        document.getElementById("stockoutPage").classList.contains("open")
       ) {
-        trackingEdgeSwipe = false;
+        trackingDrawerSwipe = false;
         return;
       }
 
       if ((!isOpen && t.clientX <= 35) || isOpen) {
         swipeStartX = t.clientX;
+        swipeLastX = t.clientX;
         swipeStartY = t.clientY;
-        trackingEdgeSwipe = true;
+        drawerStartedOpen = isOpen;
+        drawerWidth = drawer.offsetWidth || 270;
+        trackingDrawerSwipe = true;
       } else {
-        trackingEdgeSwipe = false;
+        trackingDrawerSwipe = false;
       }
     }, { passive: true });
 
-    document.addEventListener("touchend", (e) => {
-      if (!trackingEdgeSwipe) return;
-      trackingEdgeSwipe = false;
-
-      const t = e.changedTouches[0];
+    document.addEventListener("touchmove", (e) => {
+      if (!trackingDrawerSwipe || e.touches.length !== 1) return;
+      const t = e.touches[0];
       const dx = t.clientX - swipeStartX;
       const dy = Math.abs(t.clientY - swipeStartY);
-      const isOpen = document.getElementById("sideDrawer").classList.contains("open");
+      swipeLastX = t.clientX;
 
-      if (dy > 50) return;
+      if (!drawerStartedOpen && dx < 0) return;
+      if (Math.abs(dx) < 8) return;
+      if (dy > Math.abs(dx) * 1.2) {
+        trackingDrawerSwipe = false;
+        return;
+      }
 
-      if (!isOpen && dx > 60) {
-        window.openSideDrawer();
-      } else if (isOpen && dx < -60) {
-        window.closeSideDrawer();
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("sideDrawerBackdrop");
+      drawer.classList.add("dragging");
+      backdrop.classList.add("dragging");
+
+      let offset = drawerStartedOpen ? Math.min(0, Math.max(-drawerWidth, dx)) : Math.min(0, Math.max(-drawerWidth, -drawerWidth + dx));
+      const progress = 1 + (offset / drawerWidth);
+      drawer.style.transform = `translateX(${offset}px)`;
+      backdrop.style.opacity = String(Math.max(0, Math.min(1, progress)));
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => {
+      if (!trackingDrawerSwipe) return;
+      trackingDrawerSwipe = false;
+
+      const drawer = document.getElementById("sideDrawer");
+      const backdrop = document.getElementById("sideDrawerBackdrop");
+      const dx = swipeLastX - swipeStartX;
+
+      drawer.classList.remove("dragging");
+      backdrop.classList.remove("dragging");
+      drawer.style.transform = "";
+      backdrop.style.opacity = "";
+
+      if (!drawerStartedOpen) {
+        if (dx > 60) window.openSideDrawer();
+        else window.closeSideDrawer();
+      } else {
+        if (dx < -60) window.closeSideDrawer();
+        else window.openSideDrawer();
       }
     }, { passive: true });
 
-    // Sync EN/HI toggle switch safely
     try {
       const _sw = document.getElementById("langSwitch");
       if (_sw) _sw.checked = (currentLang === "hi");
     } catch (_) {}
-let stockoutItems = [];
-
-function startStockoutListener() {
-  onSnapshot(collection(db, "jbwbooks_stockout"), (snapshot) => {
-    stockoutItems = snapshot.docs
-      .map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    renderStockoutUI();
-  });
-}
-
-function renderStockoutUI() {
-  const countText = document.getElementById("stockoutCountText");
-  if (countText) {
-    const n = stockoutItems.length;
-    countText.textContent = n === 1 ? "1 item" : `${n} items`;
-  }
-
-  const listEl = document.getElementById("stockoutList");
-  if (!listEl) return;
-
-  if (!stockoutItems.length) {
-    listEl.innerHTML = `<div style="text-align:center; color:#777; padding:36px 12px; font-size:14px;">All items are in stock.</div>`;
-    return;
-  }
-
-  listEl.innerHTML = stockoutItems.map(it => {
-    const dt = it.createdAt
-      ? new Date(it.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-      : "Unknown date";
-    const safeName = String(it.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return `
-      <div class="so-card">
-        <div>
-          <div class="so-name">${safeName}</div>
-          <div class="so-date">Short since: ${dt}</div>
-        </div>
-        <button type="button" class="so-done-btn" onclick="removeStockoutItem('${it.id}')">In Stock</button>
-      </div>
-    `;
-  }).join("");
-}
-
-window.openStockoutPage = function() {
-  const dl = document.getElementById("stockoutSuggestions");
-  if (dl && typeof items !== "undefined") {
-    const uniqueNames = [...new Set(items.map(i => i.name).filter(Boolean))].sort();
-    dl.innerHTML = uniqueNames.map(n => `<option value="${String(n).replace(/"/g, '&quot;')}"></option>`).join("");
-  }
-  renderStockoutUI();
-  const page = document.getElementById("stockoutPage");
-  page.classList.add("open");
-  page.setAttribute("aria-hidden", "false");
-
-  // Paste first snippet here:
-  document.querySelectorAll(".drawer-nav-btn").forEach(b => b.classList.remove("active"));
-  document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.add("active");
-};
-
-window.closeStockoutPage = function() {
-  const page = document.getElementById("stockoutPage");
-  page.classList.remove("open");
-  page.setAttribute("aria-hidden", "true");
-  toggleStockoutAddForm(false);
-
-  // Paste second snippet here:
-  document.querySelector('.drawer-nav-btn[data-module="stockout"]')?.classList.remove("active");
-  document.querySelector('.drawer-nav-btn[data-module="inventory"]')?.classList.add("active");
-};
-
-window.toggleStockoutAddForm = function(show) {
-  const form = document.getElementById("stockoutAddForm");
-  const btn = document.getElementById("stockoutAddBtn");
-  if (show) {
-    form.classList.add("open");
-    btn.style.display = "none";
-    document.getElementById("stockoutItemInput").focus();
-  } else {
-    form.classList.remove("open");
-    btn.style.display = "block";
-    document.getElementById("stockoutItemInput").value = "";
-  }
-};
-
-window.saveStockoutItem = async function() {
-  const input = document.getElementById("stockoutItemInput");
-  const name = input.value.trim();
-  if (!name) return;
-
-  await setDoc(doc(db, "jbwbooks_stockout", "so_" + Date.now()), {
-    name,
-    createdAt: Date.now()
-  });
-  toggleStockoutAddForm(false);
-};
-
-window.removeStockoutItem = async function(id) {
-  await deleteDoc(doc(db, "jbwbooks_stockout", id));
-};
-
-startStockoutListener();
-
-// Edge-swipe gesture to open/close the burger menu (side drawer)
-let edgeTouchStartX = 0;
-let edgeTouchStartY = 0;
-
-document.addEventListener("touchstart", (e) => {
-  const t = e.touches[0];
-  edgeTouchStartX = t.clientX;
-  edgeTouchStartY = t.clientY;
-}, { passive: true });
-
-document.addEventListener("touchend", (e) => {
-  const t = e.changedTouches[0];
-  const dx = t.clientX - edgeTouchStartX;
-  const dy = Math.abs(t.clientY - edgeTouchStartY);
-
-  // Ignore vertical scrolling or swipes while Stock Out page is open
-  if (dy > 60) return;
-  if (document.getElementById("stockoutPage")?.classList.contains("open")) return;
-
-  // Swipe right from the left edge (within 35px) to open side drawer
-  if (edgeTouchStartX <= 35 && dx > 65 && typeof openSideDrawer === "function") {
-    openSideDrawer();
-  }
-  // Swipe left anywhere to close side drawer
-  if (dx < -65 && typeof closeSideDrawer === "function") {
-    closeSideDrawer();
-  }
-}, { passive: true });
-    
   </script>
 </body>
 </html>
